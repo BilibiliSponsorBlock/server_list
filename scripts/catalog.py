@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "servers.json"
 SCHEMA_URL = "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
-SERVER_KEYS = {"id", "name", "url", "upstreamUrl", "provider", "region", "operator", "description"}
+OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$")
+SERVER_KEYS = {"id", "name", "owner", "url", "upstreamUrl", "provider", "region", "operator", "description"}
 
 
 def validate_url(value: object, field: str, allow_empty: bool = False) -> list[str]:
@@ -95,6 +96,9 @@ def validate(catalog: object) -> list[str]:
             errors.append(f"{label}.id duplicates {identifier!r}")
         else:
             seen.add(identifier)
+        owner = server.get("owner")
+        if not isinstance(owner, str) or not OWNER_RE.fullmatch(owner):
+            errors.append(f"{label}.owner must be a valid GitHub username")
         for key, limit in (("name", 80), ("region", 80), ("operator", 80), ("description", 300)):
             value = server.get(key)
             if not isinstance(value, str) or len(value) > limit or (key != "description" and not value.strip()):

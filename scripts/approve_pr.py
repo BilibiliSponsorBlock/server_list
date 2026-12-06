@@ -7,12 +7,15 @@ import base64
 import json
 import os
 import sys
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from availability import check_catalog_availability
+from ownership import ownership_errors
 from catalog import validate  # noqa: E402
 
 
@@ -38,16 +41,33 @@ def main() -> int:
     if len(files) != 1 or files[0]["filename"] != "data/servers.json" or files[0]["status"] not in ("added", "modified"):
         print("Automatic approval is limited to a PR changing only data/servers.json")
         return 0
-    sha = quote(pr["head"]["sha"], safe="")
-    content = api(f"/repos/{owner}/contents/data/servers.json?ref={sha}")
-    catalog = json.loads(base64.b64decode(content["content"]).decode("utf-8"))
+    head_sha = quote(pr["head"]["sha"], safe="")
+    base_sha = quote(pr["base"]["sha"], safe="")
+
+    def catalog_at(sha: str) -> dict:
+        content = api(f"/repos/{owner}/contents/data/servers.json?ref={sha}")
+        return json.loads(base64.b64decode(content["content"]).decode("utf-8"))
+
+    base_catalog = catalog_at(base_sha)
+    catalog = catalog_at(head_sha)
     errors = validate(catalog)
     if errors:
         print("Catalog validation failed; PR will not be approved:", file=sys.stderr)
         print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
         return 1
+    author = pr["user"]["login"]
+    errors = ownership_errors(base_catalog, catalog, author)
+    if errors:
+        print("Catalog ownership check failed; PR will not be approved:", file=sys.stderr)
+        print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
+        return 1
+    errors = check_catalog_availability(catalog)
+    if errors:
+        print("API availability check failed; PR will not be approved:", file=sys.stderr)
+        print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
+        return 1
     try:
-        api(f"/repos/{owner}/pulls/{number}/reviews", "POST", {"event": "APPROVE", "body": "Automatically approved: the PR only updates the public server catalog and passes schema validation."})
+        api(f"/repos/{owner}/pulls/{number}/reviews", "POST", {"event": "APPROVE", "body": "自动批准：目录格式、记录所有权和服务器 API 可用性检查均已通过。"})
     except HTTPError as error:
         if error.code == 422:
             print("GitHub did not accept the approval (for example, self-approval is not allowed):", error.read().decode("utf-8", "replace"), file=sys.stderr)

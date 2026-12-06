@@ -24,4 +24,6 @@ jobs:
           python-version: "3.12"
       - name: 校验数据源
         run: python scripts/catalog.py
+      - name: 检查服务器 API 可用性
+        run: python scripts/check_availability.py
 
