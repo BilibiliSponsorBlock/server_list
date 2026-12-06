@@ -9,7 +9,6 @@
 ## 获取数据
 
 - Raw JSON：<https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/data/servers.json>
-- GitHub Contents API：<https://api.github.com/repos/BilibiliSponsorBlock/server_list/contents/data/servers.json>
 
 以上地址读取 `main` 分支中的当前文件内容。Contents API 返回 GitHub 文件对象，其中 `content` 字段为 Base64 编码；Raw 地址直接返回 JSON 文件。
 
