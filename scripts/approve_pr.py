@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Approve a PR only when its sole change is a valid server catalog update."""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import sys
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog import validate  # noqa: E402
+
+
+def api(path: str, method: str = "GET", body: dict | None = None):
+    request = Request(
+        f"https://api.github.com{path}",
+        data=json.dumps(body).encode() if body is not None else None,
+        method=method,
+        headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+    )
+    with urlopen(request, timeout=20) as response:
+        return json.load(response)
+
+
+def main() -> int:
+    owner = os.environ["GITHUB_REPOSITORY"]
+    number = os.environ["PR_NUMBER"]
+    pr = api(f"/repos/{owner}/pulls/{number}")
+    if pr["state"] != "open" or pr["base"]["ref"] != "main":
+        print("PR is not an open request targeting main; skipping approval")
+        return 0
+    files = api(f"/repos/{owner}/pulls/{number}/files?per_page=100")
+    if len(files) != 1 or files[0]["filename"] != "data/servers.json" or files[0]["status"] not in ("added", "modified"):
+        print("Automatic approval is limited to a PR changing only data/servers.json")
+        return 0
+    sha = quote(pr["head"]["sha"], safe="")
+    content = api(f"/repos/{owner}/contents/data/servers.json?ref={sha}")
+    catalog = json.loads(base64.b64decode(content["content"]).decode("utf-8"))
+    errors = validate(catalog)
+    if errors:
+        print("Catalog validation failed; PR will not be approved:", file=sys.stderr)
+        print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
+        return 1
+    try:
+        api(f"/repos/{owner}/pulls/{number}/reviews", "POST", {"event": "APPROVE", "body": "Automatically approved: the PR only updates the public server catalog and passes schema validation."})
+    except HTTPError as error:
+        if error.code == 422:
+            print("GitHub did not accept the approval (for example, self-approval is not allowed):", error.read().decode("utf-8", "replace"), file=sys.stderr)
+            return 1
+        raise
+    print("PR approved after validating the server catalog")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
