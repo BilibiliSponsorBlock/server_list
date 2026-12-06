@@ -2,11 +2,6 @@ name: 校验服务器目录
 
 on:
   pull_request:
-    paths:
-      - "data/servers.json"
-      - "schema/**"
-      - "scripts/**"
-      - ".github/workflows/**"
   push:
     branches: [main]
   workflow_dispatch:
@@ -24,6 +19,4 @@ jobs:
           python-version: "3.12"
       - name: 校验数据源
         run: python scripts/catalog.py
-      - name: 检查服务器 API 可用性
-        run: python scripts/check_availability.py
 

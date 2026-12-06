@@ -37,9 +37,16 @@ def main() -> int:
     if pr["state"] != "open" or pr["base"]["ref"] != "main":
         print("PR is not an open request targeting main; skipping approval")
         return 0
-    files = api(f"/repos/{owner}/pulls/{number}/files?per_page=100")
-    if len(files) != 1 or files[0]["filename"] != "data/servers.json" or files[0]["status"] not in ("added", "modified"):
-        print("Automatic approval is limited to a PR changing only data/servers.json")
+    files = []
+    page = 1
+    while True:
+        batch = api(f"/repos/{owner}/pulls/{number}/files?per_page=100&page={page}")
+        files.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    if not any(item["filename"] == "data/servers.json" for item in files):
+        print("PR does not change the server catalog; no catalog checks or automatic approval are needed")
         return 0
     head_sha = quote(pr["head"]["sha"], safe="")
     base_sha = quote(pr["base"]["sha"], safe="")
@@ -66,6 +73,9 @@ def main() -> int:
         print("API availability check failed; PR will not be approved:", file=sys.stderr)
         print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
         return 1
+    if len(files) != 1 or files[0]["filename"] != "data/servers.json" or files[0]["status"] not in ("added", "modified"):
+        print("Catalog checks passed; automatic approval is limited to PRs changing only data/servers.json")
+        return 0
     try:
         api(f"/repos/{owner}/pulls/{number}/reviews", "POST", {"event": "APPROVE", "body": "自动批准：目录格式、记录所有权和服务器 API 可用性检查均已通过。"})
     except HTTPError as error:
