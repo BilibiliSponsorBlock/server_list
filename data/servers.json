@@ -122,6 +122,18 @@
         "name": "LuoRogers",
         "url": "https://bsb.moemc.eu.org"
       }
+    },
+    {
+      "owner": "JCdomt",
+      "url": "https://bili.vps-hz2-ali.wzjer.com",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "CN",
+      "mode": "upstream-first",
+      "provider": {
+        "name": "JCdomt",
+        "url": "https://bili.vps-hz2-ali.wzjer.com"
+      }
     }
   ]
 }
