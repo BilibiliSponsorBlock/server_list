@@ -24,7 +24,7 @@ def ownership_errors(
             if item_owner == normalized_org:
                 if not is_maintainer:
                     errors.append(f"servers[{url}] may use owner {organization_owner} only in a maintainer PR")
-            elif item_owner != normalized_author:
+            elif item_owner != normalized_author and not is_maintainer:
                 errors.append(f"servers[{url}] must set owner to the PR author's GitHub username ({author})")
             continue
         if item == previous:

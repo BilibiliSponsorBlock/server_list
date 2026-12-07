@@ -32,6 +32,26 @@
         "name": "RAINighty",
         "url": ""
       }
+    },
+    {
+      "owner": "lanyi233",
+      "url": "https://bsb.9612306.xyz",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "lanyi233",
+        "url": "https://github.com/lanyi233"
+      }
+    },
+    {
+      "owner": "lanyi233",
+      "url": "https://eo.bsb.9612306.xyz",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "lanyi233",
+        "url": "https://github.com/lanyi233"
+      }
     }
   ]
 }
