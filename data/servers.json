@@ -50,10 +50,10 @@
       "role": "mirror",
       "provider": {
         "name": "Nekoha149",
-	"url": ""
+        "url": ""
       }
     },
-	{
+    {
       "owner": "Pzufhegfe",
       "url": "https://bsb.yqu.moe",
       "upstreamUrl": "https://bsb.prts.cc",
@@ -62,6 +62,26 @@
         "name": "Pzufhegfe",
         "url": ""
       }
-	}	  
+    },
+    {
+      "owner": "lanyi233",
+      "url": "https://bsb.9612306.xyz",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "lanyi233",
+        "url": ""
+      }
+    },
+    {
+      "owner": "lanyi233",
+      "url": "https://eo.bsb.9612306.xyz",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "lanyi233",
+        "url": ""
+      }
+    }
   ]
 }
