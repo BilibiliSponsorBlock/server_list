@@ -52,6 +52,16 @@
         "name": "Nekoha149",
 	"url": ""
       }
-    }
+    },
+	{
+      "owner": "Pzufhegfe",
+      "url": "https://bsb.yqu.moe",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "Pzufhegfe",
+        "url": ""
+      }
+	}	  
   ]
 }
