@@ -41,7 +41,7 @@ def main() -> int:
         print("Workflow run did not complete both catalog validation and approval; no merge")
         return 0
 
-    candidates = api(f"/repos/{REPOSITORY}/commits/{HEAD_SHA}/pulls")
+    candidates = api(f"/repos/{REPOSITORY}/pulls?state=open&base=main&per_page=100")
     pull_requests = [
         pr for pr in candidates
         if pr["state"] == "open"
