@@ -4,7 +4,6 @@ on:
   workflow_run:
     workflows: ["PR 目录校验与合并"]
     types: [completed]
-    branches: [main]
 
 permissions:
   contents: write
