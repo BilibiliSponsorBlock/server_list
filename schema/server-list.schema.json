@@ -7,7 +7,7 @@
   "required": ["$schema", "schemaVersion", "updatedAt", "servers"],
   "properties": {
     "$schema": { "const": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json" },
-    "schemaVersion": { "const": 3 },
+    "schemaVersion": { "const": 4 },
     "updatedAt": { "type": "string", "format": "date" },
     "servers": {
       "type": "array",
@@ -18,7 +18,7 @@
     "server": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["owner", "url", "upstreamUrl", "role", "provider"],
+      "required": ["owner", "url", "upstreamUrl", "role", "region", "mode", "provider"],
       "properties": {
         "owner": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$", "description": "记录所有者的 GitHub 用户名；仓库维护者可使用 BilibiliSponsorBlock。" },
         "url": { "type": "string", "format": "uri", "pattern": "^https://" },
@@ -28,6 +28,18 @@
           "enum": ["primary", "mirror"],
           "default": "mirror",
           "description": "服务器节点类型。默认使用 mirror；只有确认该节点承担主服务器角色时才使用 primary。"
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 32,
+          "default": "",
+          "description": "节点所在地区或网络类型（如 CN、HK、JP、SG、Global-CDN）；允许留空。"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["", "read-write", "upstream-first", "read-only"],
+          "default": "",
+          "description": "节点读写模式：read-write（可读写）、upstream-first（上游优先转发写入，离线仅读）、read-only（仅读）；未知时留空。"
         },
         "provider": {
           "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "updatedAt": "2026-12-07",
   "servers": [
     {
@@ -8,6 +8,8 @@
       "url": "https://bsb.prts.cc",
       "upstreamUrl": "",
       "role": "primary",
+      "region": "",
+      "mode": "read-write",
       "provider": {
         "name": "Re:BilibiliSponsorBlock",
         "url": "https://t.me/ReBiliSponsorBlock"
@@ -18,6 +20,8 @@
       "url": "https://bsb.mugendaimewtype.com",
       "upstreamUrl": "",
       "role": "primary",
+      "region": "",
+      "mode": "read-write",
       "provider": {
         "name": "Re:BilibiliSponsorBlock",
         "url": "https://t.me/ReBiliSponsorBlock"
@@ -28,6 +32,8 @@
       "url": "https://120-25-171-215.sslip.io",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "upstream-first",
       "provider": {
         "name": "RAINighty",
         "url": ""
@@ -38,6 +44,8 @@
       "url": "https://bsb.958008.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "",
       "provider": {
         "name": "",
         "url": ""
@@ -48,6 +56,8 @@
       "url": "https://bsb.nekoha149.dpdns.org",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "",
       "provider": {
         "name": "Nekoha149",
         "url": ""
@@ -58,6 +68,8 @@
       "url": "https://bsb.yqu.moe",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "",
       "provider": {
         "name": "Pzufhegfe",
         "url": ""
@@ -68,6 +80,8 @@
       "url": "https://bsb.9612306.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "",
       "provider": {
         "name": "lanyi233",
         "url": ""
@@ -78,6 +92,8 @@
       "url": "https://eo.bsb.9612306.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "",
+      "mode": "",
       "provider": {
         "name": "lanyi233",
         "url": ""
@@ -88,6 +104,8 @@
       "url": "https://bsb.nkbe.top",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
+      "region": "Global-CDN",
+      "mode": "upstream-first",
       "provider": {
         "name": "NkBe",
         "url": "https://nkbe.top"
