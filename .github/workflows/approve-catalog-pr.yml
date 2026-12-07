@@ -13,6 +13,10 @@ jobs:
     name: validate
     if: github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
+    permissions:
+      administration: read
+      contents: read
+      pull-requests: read
     outputs:
       catalog_only: ${{ steps.check.outputs.catalog_only }}
     steps:
