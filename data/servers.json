@@ -42,6 +42,16 @@
         "name": "",
         "url": ""
       }
+    },
+    {
+      "owner": "Nekoha149",
+      "url": "https://bsb.nekoha149.dpdns.org",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "Nekoha149",
+	"url": ""
+      }
     }
   ]
 }
