@@ -134,6 +134,18 @@
         "name": "JCdomt",
         "url": "https://bili.vps-hz2-ali.wzjer.com"
       }
+    },
+    {
+      "owner": "ekishion",
+      "url": "https://bsb.0doo.dev/",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "Cloudflare",
+      "mode": "upstream-first",
+      "provider": {
+        "name": "ekishion",
+        "url": "https://eki.ink"
+      }
     }
   ]
 }
