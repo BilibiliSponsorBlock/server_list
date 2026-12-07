@@ -7,10 +7,20 @@
       "owner": "BilibiliSponsorBlock",
       "url": "https://bsb.prts.cc",
       "upstreamUrl": "",
-      "role": "mirror",
+      "role": "primary",
       "provider": {
-        "name": "BilibiliSponsorBlock",
-        "url": ""
+        "name": "Re:BilibiliSponsorBlock",
+        "url": "https://t.me/ReBiliSponsorBlock"
+      }
+    },
+    {
+      "owner": "BilibiliSponsorBlock",
+      "url": "https://bsb.mugendaimewtype.com",
+      "upstreamUrl": "",
+      "role": "primary",
+      "provider": {
+        "name": "Re:BilibiliSponsorBlock",
+        "url": "https://t.me/ReBiliSponsorBlock"
       }
     }
   ]
