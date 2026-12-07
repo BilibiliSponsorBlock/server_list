@@ -97,7 +97,7 @@ def check_catalog_availability(catalog: dict) -> list[str]:
     for server in catalog.get("servers", []):
         ok, result = probe_ready(server["url"])
         if not ok:
-            errors.append(f"servers[{server['id']}].url is unavailable at GET /api/ready: {result}")
+            errors.append(f"{server['url']} is unavailable at GET /api/ready: {result}")
         else:
-            print(f"servers[{server['id']}]: GET /api/ready {result}")
+            print(f"{server['url']}: GET /api/ready {result}")
     return errors

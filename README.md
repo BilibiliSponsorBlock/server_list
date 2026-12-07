@@ -12,7 +12,7 @@
 
 ## 提交服务器
 
-修改 `data/servers.json` 并提交 PR。每条记录包含客户端访问地址 `url`、记录所有者 `owner`（提交者的 GitHub 用户名）、可留空的上游地址 `upstreamUrl`，以及可留空的提供者名称和链接 `provider.name`、`provider.url`。镜像提供者示例为 GitHub，链接可填写对应的公开代码仓库或托管项目。PR 必须通过主服务器 `GET /api/ready` 检查；已有记录仅允许其 `owner` 更新或删除。记录的 `owner` 创建后不能通过社区 PR 转移。
+修改 `data/servers.json` 并提交 PR。每条记录以 `url` 标识服务器，并包含 `owner`、可留空的 `upstreamUrl` 和提供者信息 `provider.name`、`provider.url`。这些字段以外不要求服务器编号、地区、运营者或描述。社区新增记录的 `owner` 应为提交者的 GitHub 用户名；仓库维护者可以使用仓库所属组织名 `BilibiliSponsorBlock`。社区成员只能修改或删除自己所有的记录。
 
 本地校验：
 
@@ -21,7 +21,7 @@ python scripts/catalog.py
 python scripts/check_availability.py
 ```
 
-`main` 分支规则要求 `validate` 和 `approve` 状态检查、至少一项 PR 批准，并禁止直接推送和强制推送。目录 PR 会在受信任的工作流中校验记录所有权和 `/api/ready`；仅修改目录文件且全部通过时才由 Actions 自动批准。包含其他文件的 PR 需人工批准。
+`main` 分支要求 `validate` 和 `approve` 状态检查及 PR 批准。目录 PR 会校验 JSON 结构、记录所有权和主地址的 `/api/ready`；仅修改目录文件且全部通过时才由 Actions 自动批准。包含其他文件的 PR 需人工批准。仓库维护者可绕过分支规则直接推送，其他人必须通过 PR。
 
 ## 许可
 

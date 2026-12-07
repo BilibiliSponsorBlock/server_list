@@ -7,7 +7,7 @@
   "required": ["$schema", "schemaVersion", "updatedAt", "servers"],
   "properties": {
     "$schema": { "const": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json" },
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 2 },
     "updatedAt": { "type": "string", "format": "date" },
     "servers": {
       "type": "array",
@@ -18,10 +18,8 @@
     "server": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "owner", "url", "upstreamUrl", "provider", "region", "operator", "description"],
+      "required": ["owner", "url", "upstreamUrl", "provider"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
         "owner": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$", "description": "GitHub username of the server record owner" },
         "url": { "type": "string", "format": "uri", "pattern": "^https://" },
         "upstreamUrl": { "type": "string", "format": "uri-reference" },
@@ -34,10 +32,7 @@
             "name": { "type": "string", "maxLength": 80, "default": "" },
             "url": { "type": "string", "maxLength": 300, "default": "" }
           }
-        },
-        "region": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "operator": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "description": { "type": "string", "maxLength": 300 }
+        }
       }
     }
   }

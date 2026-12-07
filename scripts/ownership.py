@@ -4,27 +4,46 @@
 from __future__ import annotations
 
 
-def ownership_errors(base_catalog: dict, proposed_catalog: dict, author: str) -> list[str]:
-    base = {item["id"]: item for item in base_catalog.get("servers", [])}
-    proposed = {item["id"]: item for item in proposed_catalog.get("servers", [])}
+def ownership_errors(
+    base_catalog: dict,
+    proposed_catalog: dict,
+    author: str,
+    is_maintainer: bool = False,
+    organization_owner: str = "BilibiliSponsorBlock",
+) -> list[str]:
+    base = {item["url"]: item for item in base_catalog.get("servers", [])}
+    proposed = {item["url"]: item for item in proposed_catalog.get("servers", [])}
     normalized_author = author.casefold()
+    normalized_org = organization_owner.casefold()
     errors = []
 
-    for identifier, item in proposed.items():
-        previous = base.get(identifier)
+    for url, item in proposed.items():
+        previous = base.get(url)
+        item_owner = item.get("owner", "").casefold()
         if previous is None:
-            if item.get("owner", "").casefold() != normalized_author:
-                errors.append(f"servers[{identifier}] must set owner to the PR author's GitHub username ({author})")
+            if item_owner == normalized_org:
+                if not is_maintainer:
+                    errors.append(f"servers[{url}] may use owner {organization_owner} only in a maintainer PR")
+            elif item_owner != normalized_author:
+                errors.append(f"servers[{url}] must set owner to the PR author's GitHub username ({author})")
             continue
         if item == previous:
             continue
-        previous_owner = previous.get("owner", "")
-        if previous_owner.casefold() != normalized_author:
-            errors.append(f"servers[{identifier}] is owned by {previous_owner}; only that account can modify it")
-        elif item.get("owner", "").casefold() != previous_owner.casefold():
-            errors.append(f"servers[{identifier}].owner cannot be changed in an automatic catalog PR")
+        previous_owner = previous.get("owner", "").casefold()
+        if previous_owner == normalized_org:
+            if not is_maintainer:
+                errors.append(f"servers[{url}] is owned by {organization_owner}; only repository maintainers can modify it")
+        elif previous_owner != normalized_author and not is_maintainer:
+            errors.append(f"servers[{url}] is owned by {previous.get('owner', '')}; only that account or a repository maintainer can modify it")
+        if item_owner != previous_owner and not is_maintainer:
+            errors.append(f"servers[{url}].owner cannot be changed by this PR")
 
-    for identifier, previous in base.items():
-        if identifier not in proposed and previous.get("owner", "").casefold() != normalized_author:
-            errors.append(f"servers[{identifier}] is owned by {previous.get('owner', '')}; only that account can remove it")
+    for url, previous in base.items():
+        if url in proposed:
+            continue
+        previous_owner = previous.get("owner", "").casefold()
+        if previous_owner == normalized_org and not is_maintainer:
+            errors.append(f"servers[{url}] is owned by {organization_owner}; only repository maintainers can remove it")
+        elif previous_owner != normalized_author and not is_maintainer:
+            errors.append(f"servers[{url}] is owned by {previous.get('owner', '')}; only that account or a repository maintainer can remove it")
     return errors

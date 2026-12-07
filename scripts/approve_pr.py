@@ -63,7 +63,29 @@ def main() -> int:
         print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
         return 1
     author = pr["user"]["login"]
-    errors = ownership_errors(base_catalog, catalog, author)
+    is_maintainer = False
+    organization_owner = owner.split("/", 1)[0]
+    base_servers = {item["url"]: item for item in base_catalog.get("servers", [])}
+    proposed_servers = {item["url"]: item for item in catalog.get("servers", [])}
+    organization_entry_changed = any(
+        base_servers.get(url) != proposed_servers.get(url)
+        and any(
+            server is not None
+            and server.get("owner", "").casefold() == organization_owner.casefold()
+            for server in (base_servers.get(url), proposed_servers.get(url))
+        )
+        for url in base_servers.keys() | proposed_servers.keys()
+    )
+    if organization_entry_changed:
+        try:
+            permission = api(f"/repos/{owner}/collaborators/{quote(author, safe='')}/permission").get("permission")
+        except HTTPError as error:
+            if error.code == 404:
+                permission = None
+            else:
+                raise
+        is_maintainer = permission in ("admin", "maintain")
+    errors = ownership_errors(base_catalog, catalog, author, is_maintainer, organization_owner)
     if errors:
         print("Catalog ownership check failed; PR will not be approved:", file=sys.stderr)
         print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
