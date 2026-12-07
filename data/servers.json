@@ -32,6 +32,16 @@
         "name": "RAINighty",
         "url": ""
       }
+    },
+    {
+      "owner": "nord-mirror-node",
+      "url": "https://bsb.958008.xyz",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "",
+        "url": ""
+      }
     }
   ]
 }
