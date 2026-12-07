@@ -1,4 +1,4 @@
-name: 自动批准目录 PR
+name: PR 目录校验与合并
 
 on:
   pull_request_target:
@@ -9,16 +9,45 @@ permissions:
   pull-requests: write
 
 jobs:
-  approve:
-    if: github.event.pull_request.draft == false && github.event.pull_request.base.ref == 'main'
+  validate:
+    name: validate
+    if: github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
+    outputs:
+      catalog_only: ${{ steps.check.outputs.catalog_only }}
     steps:
-      # 使用受信任的目标分支，不检出或执行 PR 分支代码。
+      # 只运行目标分支中的校验脚本；PR 内容仅作为 JSON 数据读取。
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 校验 PR 目录与变更服务器
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/validate_pr.py
+
+  approve:
+    name: approve
+    needs: validate
+    if: needs.validate.result == 'success' && needs.validate.outputs.catalog_only == 'true' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: 校验并批准目录 PR
@@ -26,5 +55,29 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python scripts/approve_pr.py
+
+  auto-merge:
+    name: auto-merge
+    needs: [validate, approve]
+    if: needs.validate.result == 'success' && needs.validate.outputs.catalog_only == 'true' && needs.approve.result == 'success' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 校验后排队自动合并
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/enable_auto_merge.py
 
