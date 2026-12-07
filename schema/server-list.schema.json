@@ -7,7 +7,7 @@
   "required": ["$schema", "schemaVersion", "updatedAt", "servers"],
   "properties": {
     "$schema": { "const": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json" },
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 3 },
     "updatedAt": { "type": "string", "format": "date" },
     "servers": {
       "type": "array",
@@ -18,13 +18,17 @@
     "server": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "owner", "url", "upstreamUrl", "provider", "region", "operator", "description"],
+      "required": ["owner", "url", "upstreamUrl", "role", "provider"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "owner": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$", "description": "GitHub username of the server record owner" },
+        "owner": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$", "description": "记录所有者的 GitHub 用户名；仓库维护者可使用 BilibiliSponsorBlock。" },
         "url": { "type": "string", "format": "uri", "pattern": "^https://" },
         "upstreamUrl": { "type": "string", "format": "uri-reference" },
+        "role": {
+          "type": "string",
+          "enum": ["primary", "mirror"],
+          "default": "mirror",
+          "description": "服务器节点类型。默认使用 mirror；只有确认该节点承担主服务器角色时才使用 primary。"
+        },
         "provider": {
           "type": "object",
           "additionalProperties": false,
@@ -34,10 +38,7 @@
             "name": { "type": "string", "maxLength": 80, "default": "" },
             "url": { "type": "string", "maxLength": 300, "default": "" }
           }
-        },
-        "region": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "operator": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "description": { "type": "string", "maxLength": 300 }
+        }
       }
     }
   }

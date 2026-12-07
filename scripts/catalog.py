@@ -14,9 +14,9 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "servers.json"
 SCHEMA_URL = "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json"
-ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$")
-SERVER_KEYS = {"id", "name", "owner", "url", "upstreamUrl", "provider", "region", "operator", "description"}
+SERVER_KEYS = {"owner", "url", "upstreamUrl", "role", "provider"}
+SERVER_ROLES = {"primary", "mirror"}
 
 
 def validate_url(value: object, field: str, allow_empty: bool = False) -> list[str]:
@@ -71,8 +71,8 @@ def validate(catalog: object) -> list[str]:
         errors.append("catalog must contain exactly $schema, schemaVersion, updatedAt, servers")
     if catalog.get("$schema") != SCHEMA_URL:
         errors.append(f"$schema must be {SCHEMA_URL}")
-    if catalog.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1")
+    if catalog.get("schemaVersion") != 3:
+        errors.append("schemaVersion must be 3")
     try:
         date.fromisoformat(catalog.get("updatedAt", ""))
     except (TypeError, ValueError):
@@ -81,7 +81,7 @@ def validate(catalog: object) -> list[str]:
     if not isinstance(servers, list):
         errors.append("servers must be an array")
         return errors
-    seen: set[str] = set()
+    seen_urls: set[str] = set()
     for index, server in enumerate(servers):
         label = f"servers[{index}]"
         if not isinstance(server, dict):
@@ -89,22 +89,19 @@ def validate(catalog: object) -> list[str]:
             continue
         if set(server) != SERVER_KEYS:
             errors.append(f"{label} must contain exactly: {', '.join(sorted(SERVER_KEYS))}")
-        identifier = server.get("id")
-        if not isinstance(identifier, str) or not ID_RE.fullmatch(identifier):
-            errors.append(f"{label}.id must be a unique lowercase slug (2-63 characters)")
-        elif identifier in seen:
-            errors.append(f"{label}.id duplicates {identifier!r}")
-        else:
-            seen.add(identifier)
         owner = server.get("owner")
         if not isinstance(owner, str) or not OWNER_RE.fullmatch(owner):
             errors.append(f"{label}.owner must be a valid GitHub username")
-        for key, limit in (("name", 80), ("region", 80), ("operator", 80), ("description", 300)):
-            value = server.get(key)
-            if not isinstance(value, str) or len(value) > limit or (key != "description" and not value.strip()):
-                errors.append(f"{label}.{key} must be a string (max {limit} characters)" + (" and not empty" if key != "description" else ""))
-        errors.extend(f"{label}.{message}" for message in validate_url(server.get("url"), "url"))
+        url = server.get("url")
+        errors.extend(f"{label}.{message}" for message in validate_url(url, "url"))
+        if isinstance(url, str):
+            if url in seen_urls:
+                errors.append(f"{label}.url duplicates {url!r}")
+            seen_urls.add(url)
         errors.extend(f"{label}.{message}" for message in validate_url(server.get("upstreamUrl"), "upstreamUrl", allow_empty=True))
+        role = server.get("role")
+        if not isinstance(role, str) or role not in SERVER_ROLES:
+            errors.append(f"{label}.role must be one of: {', '.join(sorted(SERVER_ROLES))}")
         provider = server.get("provider")
         if not isinstance(provider, dict) or set(provider) != {"name", "url"}:
             errors.append(f"{label}.provider must contain exactly name and url; both may be empty strings")
