@@ -14,29 +14,24 @@
 
 `role` 填写 `mirror` 或 `primary`。默认使用 `mirror`；只有明确知道该节点承担主服务器角色时才填写 `primary`。
 
-### 完整参考记录
+### 完整参考注释
 
-以下示例展示了所有字段的填写方式：
+以下 JSONC 示例列出单条服务器记录的全部字段及填写说明。注释仅供参考，提交到 `servers.json` 时请删除注释；正式数据文件使用标准 JSON。
 
-```json
+```jsonc
 {
-  "owner": "BilibiliSponsorBlock",
-  "url": "https://bsb.prts.cc",
-  "upstreamUrl": "",
-  "role": "mirror",
+  "owner": "your-github-username", // 记录所有者；仓库维护者可以使用 BilibiliSponsorBlock
+  "url": "https://your-server.example", // 客户端访问的 HTTPS 地址，也是记录的唯一键
+  "upstreamUrl": "", // 上游服务器地址；没有上游时留空
+  "role": "mirror", // 节点类型：mirror（镜像）或 primary（主）；默认用 mirror，确认自己需要主节点时才用 primary
   "provider": {
-    "name": "BilibiliSponsorBlock",
-    "url": ""
+    "name": "", // 提供者名称；允许留空
+    "url": "" // 提供者主页或公开项目地址；允许留空
   }
 }
 ```
 
-- `owner`：记录所有者的 GitHub 用户名。仓库维护者可使用 `BilibiliSponsorBlock`。
-- `url`：客户端访问的服务器地址，也是去重和更新记录时使用的唯一键。
-- `upstreamUrl`：上游服务器地址；没有上游时填写空字符串。
-- `role`：节点类型，取值为 `mirror` 或 `primary`，默认建议 `mirror`。
-- `provider.name`：提供者名称，可留空。
-- `provider.url`：提供者主页或公开项目地址，可留空。
+`role` 填写 `mirror` 或 `primary`。默认使用 `mirror`；除非明确知道自己在做什么并确认该节点承担主服务器角色，否则不要填写 `primary`。
 
 ## 校验
 
