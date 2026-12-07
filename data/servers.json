@@ -82,6 +82,16 @@
         "name": "lanyi233",
         "url": ""
       }
+    },
+    {
+      "owner": "HSSkyBoy",
+      "url": "https://bsb.nkbe.top",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "NkBe",
+        "url": "https://nkbe.top"
+      }
     }
   ]
 }
