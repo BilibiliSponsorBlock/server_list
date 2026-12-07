@@ -40,7 +40,7 @@ python scripts/catalog.py
 python scripts/check_availability.py
 ```
 
-目录单文件 PR 会由 Actions 校验 JSON 结构、记录所有权和本次新增或修改服务器的 `/api/ready`。检查通过后自动批准并排队 squash 合并；其他文件变更由维护者审核。
+目录单文件 PR 会由 Actions 校验 JSON 结构、记录所有权和本次新增或修改服务器的 `/api/ready`。检查通过后自动批准并 squash 合并；其他文件变更以及需要调整记录所有者的 PR 由维护者审核。
 
 ## 许可
 
