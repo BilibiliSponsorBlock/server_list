@@ -22,6 +22,16 @@
         "name": "Re:BilibiliSponsorBlock",
         "url": "https://t.me/ReBiliSponsorBlock"
       }
+    },
+    {
+      "owner": "RAINighty",
+      "url": "https://120-25-171-215.sslip.io",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "RAINighty",
+        "url": ""
+      }
     }
   ]
 }
