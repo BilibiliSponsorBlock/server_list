@@ -34,6 +34,16 @@
       }
     },
     {
+      "owner": "HSSkyBoy",
+      "url": "https://bsb.nkbe.top",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "provider": {
+        "name": "NkBe",
+        "url": "https://www.nkbe.top"
+      }
+    },
+    {
       "owner": "nord-mirror-node",
       "url": "https://bsb.958008.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
