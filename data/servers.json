@@ -2,5 +2,15 @@
   "$schema": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json",
   "schemaVersion": 2,
   "updatedAt": "2026-12-07",
-  "servers": []
+  "servers": [
+    {
+      "owner": "BilibiliSponsorBlock",
+      "url": "https://bsb.prts.cc",
+      "upstreamUrl": "",
+      "provider": {
+        "name": "BilibiliSponsorBlock",
+        "url": ""
+      }
+    }
+  ]
 }
