@@ -40,7 +40,8 @@ python scripts/catalog.py
 python scripts/check_availability.py
 ```
 
-`main` 分支规则要求 `validate` 和 `approve` 状态检查、至少一项 PR 批准，并禁止直接推送和强制推送。目录 PR 会在受信任的工作流中校验记录所有权和 `/api/ready`；仅修改目录文件且全部通过时才由 Actions 自动批准。包含其他文件的 PR 需人工批准。
+目录单文件 PR 会由 Actions 校验 JSON 结构、记录所有权和本次新增或修改服务器的 `/api/ready`。检查通过后自动批准并排队 squash 合并；其他文件变更由维护者审核。
+
 ## 许可
 
 项目代码和文档采用 MIT 许可证。
