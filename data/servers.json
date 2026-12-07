@@ -114,7 +114,7 @@
     {
       "owner": "LuoRogers",
       "url": "https://bsb.moemc.eu.org",
-      "upstreamUrl": "https://bsb.nkbe.top",
+      "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
       "region": "Cloudflare",
       "mode": "read-write",
