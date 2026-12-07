@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "servers.json"
 SCHEMA_URL = "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json"
 OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$")
-SERVER_KEYS = {"owner", "url", "upstreamUrl", "role", "provider"}
+SERVER_KEYS = {"owner", "url", "upstreamUrl", "role", "region", "mode", "provider"}
 SERVER_ROLES = {"primary", "mirror"}
+SERVER_MODES = {"", "read-write", "upstream-first", "read-only"}
 
 
 def validate_url(value: object, field: str, allow_empty: bool = False) -> list[str]:
@@ -71,8 +72,8 @@ def validate(catalog: object) -> list[str]:
         errors.append("catalog must contain exactly $schema, schemaVersion, updatedAt, servers")
     if catalog.get("$schema") != SCHEMA_URL:
         errors.append(f"$schema must be {SCHEMA_URL}")
-    if catalog.get("schemaVersion") != 3:
-        errors.append("schemaVersion must be 3")
+    if catalog.get("schemaVersion") != 4:
+        errors.append("schemaVersion must be 4")
     try:
         date.fromisoformat(catalog.get("updatedAt", ""))
     except (TypeError, ValueError):
@@ -102,6 +103,12 @@ def validate(catalog: object) -> list[str]:
         role = server.get("role")
         if not isinstance(role, str) or role not in SERVER_ROLES:
             errors.append(f"{label}.role must be one of: {', '.join(sorted(SERVER_ROLES))}")
+        region = server.get("region")
+        if not isinstance(region, str) or len(region) > 32:
+            errors.append(f"{label}.region must be a string of at most 32 characters")
+        mode = server.get("mode")
+        if not isinstance(mode, str) or mode not in SERVER_MODES:
+            errors.append(f"{label}.mode must be one of: {', '.join(repr(item) for item in sorted(SERVER_MODES))}")
         provider = server.get("provider")
         if not isinstance(provider, dict) or set(provider) != {"name", "url"}:
             errors.append(f"{label}.provider must contain exactly name and url; both may be empty strings")
