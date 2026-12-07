@@ -110,6 +110,18 @@
         "name": "lanyi233",
         "url": ""
       }
+    },
+    {
+      "owner": "LuoRogers",
+      "url": "https://bsb.moemc.eu.org",
+      "upstreamUrl": "https://bsb.nkbe.top",
+      "role": "mirror",
+      "region": "Cloudflare",
+      "mode": "read-write",
+      "provider": {
+        "name": "LuoRogers",
+        "url": "https://bsb.moemc.eu.org"
+      }
     }
   ]
 }
