@@ -16,7 +16,7 @@
 
 ### 完整参考注释
 
-以下 JSONC 示例列出单条服务器记录的全部字段及填写说明。注释仅供参考，提交到 `servers.json` 时请删除注释；正式数据文件使用标准 JSON。
+以下 JSONC 示例列出单条服务器记录的全部字段及填写说明。注释仅供参考，**提交到 `servers.json` 时请删除注释**；正式数据文件使用标准 JSON。
 
 ```jsonc
 {
@@ -43,6 +43,12 @@ python scripts/check_availability.py
 ```
 
 目录单文件 PR 会由 Actions 校验 JSON 结构、记录所有权和本次新增或修改服务器的 `/api/ready`。检查通过后自动批准并 squash 合并；其他文件变更以及需要调整记录所有者的 PR 由维护者审核。
+
+## 贡献者
+
+<a href="https://github.com/BilibiliSponsorBlock/server_list/graphs/contributors">
+<img src="https://contrib.rocks/image?repo=BilibiliSponsorBlock/server_list" alt="contributors" />
+</a>
 
 ## 许可
 
