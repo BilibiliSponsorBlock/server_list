@@ -64,6 +64,18 @@
       }
     },
     {
+      "owner": "Nekoha149",
+      "url": "https://bsbvc.nekoha149.dpdns.org",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "Vercel",
+      "mode": "read-write",
+      "provider": {
+        "name": "Nekoha149",
+        "url": ""
+      }
+    },
+    {
       "owner": "Pzufhegfe",
       "url": "https://bsb.yqu.moe",
       "upstreamUrl": "https://bsb.prts.cc",
