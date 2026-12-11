@@ -40,6 +40,18 @@
       }
     },
     {
+      "owner": "HSSkyBoy",
+      "url": "https://bsb.nkbe.top:11451",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "TW",
+      "mode": "upstream-first",
+      "provider": {
+        "name": "NkBe",
+        "url": "https://nkbe.top"
+      }
+    },
+    {
       "owner": "nord-mirror-node",
       "url": "https://bsb.958008.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
@@ -109,18 +121,6 @@
       "provider": {
         "name": "lanyi233",
         "url": ""
-      }
-    },
-    {
-      "owner": "HSSkyBoy",
-      "url": "https://bsb.nkbe.top",
-      "upstreamUrl": "https://bsb.prts.cc",
-      "role": "mirror",
-      "region": "TW",
-      "mode": "upstream-first",
-      "provider": {
-        "name": "NkBe",
-        "url": "https://nkbe.top"
       }
     },
     {
