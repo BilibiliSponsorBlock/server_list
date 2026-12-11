@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json",
   "schemaVersion": 4,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-11",
   "servers": [
     {
       "owner": "BilibiliSponsorBlock",
@@ -37,6 +37,18 @@
       "provider": {
         "name": "RAINighty",
         "url": ""
+      }
+    },
+    {
+      "owner": "HSSkyBoy",
+      "url": "https://bsb.nkbe.top:11451",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "TW",
+      "mode": "upstream-first",
+      "provider": {
+        "name": "NkBe",
+        "url": "https://nkbe.top"
       }
     },
     {
@@ -109,18 +121,6 @@
       "provider": {
         "name": "lanyi233",
         "url": ""
-      }
-    },
-    {
-      "owner": "HSSkyBoy",
-      "url": "https://bsb.nkbe.top",
-      "upstreamUrl": "https://bsb.prts.cc",
-      "role": "mirror",
-      "region": "EdgeOne",
-      "mode": "upstream-first",
-      "provider": {
-        "name": "NkBe",
-        "url": "https://nkbe.top"
       }
     },
     {
