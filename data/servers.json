@@ -158,6 +158,18 @@
         "name": "ekishion",
         "url": "https://eki.ink"
       }
+    },
+    {
+      "owner": "Summer-Tail",
+      "url": "https://bsb.konfan.cn",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "CN",
+      "mode": "upstream-first",
+      "provider": {
+        "name": "Summer-Tail",
+        "url": "https://github.com/Summer-Tail"
+      }
     }
   ]
 }
