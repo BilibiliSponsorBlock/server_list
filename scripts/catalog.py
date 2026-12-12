@@ -16,8 +16,10 @@ SOURCE = ROOT / "data" / "servers.json"
 SCHEMA_URL = "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json"
 OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$")
 SERVER_KEYS = {"owner", "url", "upstreamUrl", "role", "region", "mode", "provider"}
+OPTIONAL_SERVER_KEYS = {"ipStack"}
 SERVER_ROLES = {"primary", "mirror"}
 SERVER_MODES = {"", "read-write", "upstream-first", "read-only"}
+SERVER_IP_STACKS = {"", "IPv4", "IPv6", "All"}
 
 
 def validate_url(value: object, field: str, allow_empty: bool = False) -> list[str]:
@@ -88,8 +90,13 @@ def validate(catalog: object) -> list[str]:
         if not isinstance(server, dict):
             errors.append(f"{label} must be an object")
             continue
-        if set(server) != SERVER_KEYS:
-            errors.append(f"{label} must contain exactly: {', '.join(sorted(SERVER_KEYS))}")
+        keys = set(server)
+        missing_keys = SERVER_KEYS - keys
+        extra_keys = keys - SERVER_KEYS - OPTIONAL_SERVER_KEYS
+        if missing_keys or extra_keys:
+            errors.append(
+                f"{label} must contain {', '.join(sorted(SERVER_KEYS))} (optional: {', '.join(sorted(OPTIONAL_SERVER_KEYS))})"
+            )
         owner = server.get("owner")
         if not isinstance(owner, str) or not OWNER_RE.fullmatch(owner):
             errors.append(f"{label}.owner must be a valid GitHub username")
@@ -109,6 +116,10 @@ def validate(catalog: object) -> list[str]:
         mode = server.get("mode")
         if not isinstance(mode, str) or mode not in SERVER_MODES:
             errors.append(f"{label}.mode must be one of: {', '.join(repr(item) for item in sorted(SERVER_MODES))}")
+        if "ipStack" in server:
+            ip_stack = server.get("ipStack")
+            if not isinstance(ip_stack, str) or ip_stack not in SERVER_IP_STACKS:
+                errors.append(f"{label}.ipStack must be one of: {', '.join(repr(item) for item in sorted(SERVER_IP_STACKS))}")
         provider = server.get("provider")
         if not isinstance(provider, dict) or set(provider) != {"name", "url"}:
             errors.append(f"{label}.provider must contain exactly name and url; both may be empty strings")
