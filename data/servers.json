@@ -196,6 +196,18 @@
       "provider": {
         "name": "BilibiliSponsorBlockNext",
         "url": "https://github.com/Sunwuyuan/BilibiliSponsorBlockNext"
+      },
+      {
+      "owner": "1molCu",
+      "url": "https://bsb.zengjt.com",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "CN",
+      "mode": "upstream-first",
+      "ipStack": "All",
+      "provider": {
+        "name": "zengjt",
+        "url": ""
       }
     }
   ]
