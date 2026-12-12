@@ -8,7 +8,7 @@
 
 ## 提交服务器
 
-修改 `data/servers.json` 并提交 PR。每条记录以 `url` 作为唯一标识，包含上游地址 `upstreamUrl`、节点类型 `role`、地区 `region`、读写模式 `mode`、记录所有者 `owner` 和提供者信息 `provider`。
+修改 `data/servers.json` 并提交 PR。每条记录以 `url` 作为唯一标识，包含上游地址 `upstreamUrl`、节点类型 `role`、地区 `region`、读写模式 `mode`、可选 IP 协议栈 `ipStack`、记录所有者 `owner` 和提供者信息 `provider`。
 
 新增记录时，`owner` 填写提交者的 GitHub 用户名。社区成员只能修改或删除自己所有的记录。
 
@@ -26,6 +26,7 @@
   "role": "mirror", // 节点类型：mirror（镜像）或 primary（主）；默认请用 mirror，确认自己为主节点时才用 primary
   "region": "", // 节点地区或网络类型（如 CN、HK、JP、SG、Global-CDN）；允许留空
   "mode": "", // 读写模式：read-write、upstream-first、read-only；未知时留空
+  "ipStack": "", // 可选，支持的 IP 协议栈：IPv4、IPv6、All（双栈）；未知时留空或省略
   "provider": {
     "name": "", // 提供者名称；允许留空
     "url": "" // 提供者主页或公开项目地址；允许留空
