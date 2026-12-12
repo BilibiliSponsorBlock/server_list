@@ -6,6 +6,28 @@
 
 - Raw JSON：<https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/data/servers.json>
 
+## 服务器地址
+
+#### primary
+
+- https://bsb.prts.cc
+- https://bsb.mugendaimewtype.com
+
+#### mirror
+
+- https://120-25-171-215.sslip.io
+- https://bsb.nkbe.top
+- https://bsb.958008.xyz
+- https://bsb.nekoha149.dpdns.org
+- https://bsbvc.nekoha149.dpdns.org
+- https://bsb.yqu.moe
+- https://bsb.9612306.xyz
+- https://eo.bsb.9612306.xyz
+- https://bsb.moemc.eu.org
+- https://bili.vps-hz2-ali.wzjer.com
+- https://bsb.0doo.dev
+- https://bsb.konfan.cn
+
 ## 提交服务器
 
 修改 `data/servers.json` 并提交 PR。每条记录以 `url` 作为唯一标识，包含上游地址 `upstreamUrl`、节点类型 `role`、地区 `region`、读写模式 `mode`、可选 IP 协议栈 `ipStack`、记录所有者 `owner` 和提供者信息 `provider`。
