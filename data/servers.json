@@ -184,6 +184,19 @@
         "name": "Summer-Tail",
         "url": "https://github.com/Summer-Tail"
       }
+    },
+    {
+      "owner": "Sunwuyuan",
+      "url": "https://bsb.wuyuan.dev",
+      "upstreamUrl": "",
+      "role": "primary",
+      "region": "HK",
+      "mode": "",
+      "ipStack": "",
+      "provider": {
+        "name": "BilibiliSponsorBlockNext",
+        "url": "https://github.com/Sunwuyuan/BilibiliSponsorBlockNext"
+      }
     }
   ]
 }
