@@ -210,6 +210,19 @@
         "name": "zengjt",
         "url": ""
       }
+    },
+    {
+      "owner": "cartethyia4396",
+      "url": "https://bsb.rhinelab.top",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "Aliyun-ESA-Global",
+      "mode": "",
+      "ipStack": "All",
+      "provider": {
+        "name": "hsin",
+        "url": ""
+      }
     }
   ]
 }
