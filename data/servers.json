@@ -196,7 +196,8 @@
       "provider": {
         "name": "BilibiliSponsorBlockNext",
         "url": "https://github.com/Sunwuyuan/BilibiliSponsorBlockNext"
-      },
+      }
+    },
       {
       "owner": "1molCu",
       "url": "https://bsb.zengjt.com",
