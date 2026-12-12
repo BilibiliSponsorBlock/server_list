@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import errno
 import http.client
 import ipaddress
 import socket
@@ -50,7 +51,21 @@ def public_addresses(host: str, port: int) -> list[str]:
     return addresses
 
 
-def probe_ready(origin: str) -> tuple[bool, str]:
+def check_ip_stack(addresses: list[str], ip_stack: str) -> str | None:
+    if not ip_stack:
+        return None
+    has_v4 = any(ipaddress.ip_address(addr).version == 4 for addr in addresses)
+    has_v6 = any(ipaddress.ip_address(addr).version == 6 for addr in addresses)
+    if ip_stack == "IPv4" and (not has_v4 or has_v6):
+        return f"ipStack is 'IPv4' but DNS returned IPv4={has_v4}, IPv6={has_v6}"
+    if ip_stack == "IPv6" and (not has_v6 or has_v4):
+        return f"ipStack is 'IPv6' but DNS returned IPv4={has_v4}, IPv6={has_v6}"
+    if ip_stack == "All" and not (has_v4 and has_v6):
+        return f"ipStack is 'All' but DNS returned IPv4={has_v4}, IPv6={has_v6}"
+    return None
+
+
+def probe_ready(origin: str, ip_stack: str = "") -> tuple[bool, str]:
     parsed = urlsplit(origin)
     host = parsed.hostname
     if parsed.scheme != "https" or not host:
@@ -61,11 +76,17 @@ def probe_ready(origin: str) -> tuple[bool, str]:
     except (ValueError, OSError) as error:
         return False, str(error)
 
+    stack_error = check_ip_stack(addresses, ip_stack)
+    if stack_error:
+        return False, stack_error
+
     host_header = f"[{host}]" if ":" in host else host
     if port != 443:
         host_header = f"{host_header}:{port}"
     last_error = "connection failed"
+    all_v6_unreachable = True
     for address in addresses:
+        is_v6 = ipaddress.ip_address(address).version == 6
         connection = PinnedHTTPSConnection(host, port, address)
         try:
             connection.request(
@@ -84,18 +105,27 @@ def probe_ready(origin: str) -> tuple[bool, str]:
             response.close()
             if 200 <= status < 300:
                 return True, f"HTTP {status}"
-            return False, f"HTTP {status}"
-        except (OSError, ssl.SSLError, http.client.HTTPException, TimeoutError) as error:
+            all_v6_unreachable = False
+            last_error = f"HTTP {status}"
+        except OSError as error:
+            if not (is_v6 and error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.EAFNOSUPPORT)):
+                all_v6_unreachable = False
+            last_error = type(error).__name__
+        except (ssl.SSLError, http.client.HTTPException, TimeoutError) as error:
+            all_v6_unreachable = False
             last_error = type(error).__name__
         finally:
             connection.close()
+    if all_v6_unreachable and all(ipaddress.ip_address(addr).version == 6 for addr in addresses):
+        return False, "IPv6-only endpoint unreachable from this runner (no IPv6 route)"
     return False, last_error
 
 
 def check_catalog_availability(catalog: dict) -> list[str]:
     errors = []
     for server in catalog.get("servers", []):
-        ok, result = probe_ready(server["url"])
+        ip_stack = server.get("ipStack", "") if isinstance(server.get("ipStack"), str) else ""
+        ok, result = probe_ready(server["url"], ip_stack)
         if not ok:
             errors.append(f"{server['url']} is unavailable at GET /api/ready: {result}")
         else:

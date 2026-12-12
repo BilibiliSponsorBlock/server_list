@@ -41,6 +41,12 @@
           "default": "",
           "description": "节点读写模式：read-write（可读写）、upstream-first（上游优先转发写入，离线仅读）、read-only（仅读）；未知时留空。"
         },
+        "ipStack": {
+          "type": "string",
+          "enum": ["", "IPv4", "IPv6", "All"],
+          "default": "",
+          "description": "节点支持的 IP 协议栈：IPv4（仅 IPv4）、IPv6（仅 IPv6）、All（IPv4/IPv6 双栈）；未知时留空。"
+        },
         "provider": {
           "type": "object",
           "additionalProperties": false,
