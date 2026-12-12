@@ -184,6 +184,19 @@
         "name": "Summer-Tail",
         "url": "https://github.com/Summer-Tail"
       }
+    },
+    {
+      "owner": "1molCu",
+      "url": "https://bsb.zengjt.com",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "CN",
+      "mode": "upstream-first",
+      "ipStack": "All",
+      "provider": {
+        "name": "zengjt",
+        "url": ""
+      }
     }
   ]
 }
