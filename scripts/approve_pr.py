@@ -44,7 +44,7 @@ def main() -> int:
 
     reviews = api(f"/repos/{REPOSITORY}/pulls/{PR_NUMBER}/reviews?per_page=100")
     if any(
-        review["user"]["login"] == "github-actions"
+        review["user"]["login"] in ("github-actions", "github-actions[bot]")
         and review["state"] == "APPROVED"
         and review.get("commit_id") == EXPECTED_HEAD
         for review in reviews
@@ -58,7 +58,7 @@ def main() -> int:
         {
             "event": "APPROVE",
             "commit_id": EXPECTED_HEAD,
-            "body": "目录结构、记录所有权和本次变更服务器的 API 检查均已通过。",
+            "body": "目录结构、记录所有权、节点能力、可用性与上游数据一致性抽样检查均已通过。",
         },
     )
     print("PR approved for the validated commit")

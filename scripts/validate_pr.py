@@ -7,19 +7,25 @@ import base64
 import json
 import os
 import sys
+from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from availability import check_catalog_availability
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from availability import fetch_capabilities_json, probe_capabilities, probe_ready
 from catalog import validate
+from consistency import fetch_reference_samples, probe_server_consistency
 from ownership import ownership_errors
 
 
-REPOSITORY = os.environ["GITHUB_REPOSITORY"]
-PR_NUMBER = os.environ["PR_NUMBER"]
-EXPECTED_HEAD = os.environ["PR_HEAD_SHA"]
-EXPECTED_BASE = os.environ["PR_BASE_SHA"]
-TOKEN = os.environ["GITHUB_TOKEN"]
+REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")
+PR_NUMBER = os.environ.get("PR_NUMBER", "")
+EXPECTED_HEAD = os.environ.get("PR_HEAD_SHA", "")
+EXPECTED_BASE = os.environ.get("PR_BASE_SHA", "")
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 
 def api(path: str):
@@ -36,8 +42,17 @@ def api(path: str):
 
 
 def output(name: str, value: str) -> None:
-    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
-        file.write(f"{name}={value}\n")
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if output_path:
+        with open(output_path, "a", encoding="utf-8") as file:
+            file.write(f"{name}={value}\n")
+
+
+def write_step_summary(lines: list[str]) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path and lines:
+        with open(summary_path, "a", encoding="utf-8") as file:
+            file.write("\n".join(lines) + "\n")
 
 
 def catalog_at(sha: str) -> dict:
@@ -56,6 +71,31 @@ def pull_files(number: int) -> list[dict]:
         page += 1
 
 
+def auto_merge_blockers(
+    base_catalog: dict,
+    proposed_catalog: dict,
+    changed_servers: list[dict],
+) -> list[str]:
+    """Return reasons why changed catalog entries cannot be auto-approved/auto-merged."""
+    del proposed_catalog
+    known_urls = {item["url"].rstrip("/") for item in base_catalog.get("servers", [])}
+    blockers: list[str] = []
+    for server in changed_servers:
+        url = server.get("url", "<unknown>")
+        if server.get("role") != "mirror":
+            blockers.append(
+                f"{url}: only role='mirror' entries can be auto-merged; role={server.get('role')!r} requires maintainer review"
+            )
+        upstream = (server.get("upstreamUrl") or "").strip()
+        if not upstream:
+            blockers.append(f"{url}: upstreamUrl is empty; maintainer review required")
+        elif upstream.rstrip("/") not in known_urls:
+            blockers.append(
+                f"{url}: upstreamUrl {upstream!r} is not a known server in the catalog; maintainer review required"
+            )
+    return blockers
+
+
 def main() -> int:
     pr = api(f"/repos/{REPOSITORY}/pulls/{PR_NUMBER}")
     if pr["state"] != "open" or pr["base"]["ref"] != "main":
@@ -70,6 +110,7 @@ def main() -> int:
     output("catalog_changed", "true" if catalog_files else "false")
 
     if not catalog_files:
+        output("auto_approve", "false")
         print("PR does not change data/servers.json")
         return 0
     if any(item["status"] == "removed" for item in catalog_files):
@@ -94,11 +135,81 @@ def main() -> int:
         for url, server in proposed_servers.items()
         if base_servers.get(url) != server
     ]
-    errors = check_catalog_availability({"servers": changed_servers})
-    if errors:
-        raise ValueError("Changed server API check failed:\n" + "\n".join(f"- {error}" for error in errors))
 
-    print(f"Catalog checks passed for {len(changed_servers)} changed server(s)")
+    blockers = auto_merge_blockers(base_catalog, proposed_catalog, changed_servers)
+    auto_approve = catalog_only and not blockers
+    output("auto_approve", "true" if auto_approve else "false")
+
+    summary_lines = [
+        "### PR 目录校验报告",
+        "",
+        f"- 变更服务器数量：`{len(changed_servers)}`",
+        f"- 允许自动审批合并：`{'是' if auto_approve else '否（需维护者人工审核）'}`",
+    ]
+    if blockers:
+        summary_lines.append("")
+        summary_lines.append("#### 需人工审核原因")
+        summary_lines.extend(f"- {blocker}" for blocker in blockers)
+
+    check_errors: list[str] = []
+    if changed_servers:
+        ref_upstream, ref_buckets = fetch_reference_samples()
+        ref_cap_ok, ref_cap, _ = fetch_capabilities_json(ref_upstream)
+        reference_capabilities = ref_cap if ref_cap_ok else None
+        summary_lines.extend(
+            [
+                "",
+                f"#### 节点检查结果（基准上游：`{ref_upstream}`，抽样桶：`{', '.join(sorted(ref_buckets))}`）",
+                "",
+                "| URL | `/api/ready` | `/api/capabilities` | 上游一致性 |",
+                "| --- | --- | --- | --- |",
+            ]
+        )
+
+        for server in changed_servers:
+            url = server["url"]
+            ip_stack = server.get("ipStack", "") if isinstance(server.get("ipStack"), str) else ""
+            role = server.get("role", "mirror")
+            owner = server.get("owner", "")
+
+            ready_ok, ready_msg = probe_ready(url, ip_stack)
+            if not ready_ok:
+                check_errors.append(f"{url} is unavailable at GET /api/ready: {ready_msg}")
+            else:
+                print(f"{url}: GET /api/ready {ready_msg}")
+
+            cap_ok, cap_msg = probe_capabilities(
+                url,
+                role,
+                owner,
+                organization_owner,
+                reference_capabilities=reference_capabilities,
+            )
+            if not cap_ok:
+                check_errors.append(f"{url} failed GET /api/capabilities check: {cap_msg}")
+            else:
+                print(f"{url}: GET /api/capabilities {cap_msg}")
+
+            if ready_ok and cap_ok:
+                cons_ok, cons_msg = probe_server_consistency(url, ref_upstream, ref_buckets)
+                if not cons_ok:
+                    check_errors.append(f"{url} failed upstream data consistency check: {cons_msg}")
+                else:
+                    print(f"{url}: consistency {cons_msg}")
+            else:
+                cons_ok, cons_msg = False, "skipped due to earlier check failure"
+
+            summary_lines.append(
+                f"| `{url}` | `{'PASS' if ready_ok else 'FAIL'}` {ready_msg} | "
+                f"`{'PASS' if cap_ok else 'FAIL'}` {cap_msg} | "
+                f"`{'PASS' if cons_ok else 'FAIL'}` {cons_msg} |"
+            )
+
+    write_step_summary(summary_lines)
+    if check_errors:
+        raise ValueError("Changed server checks failed:\n" + "\n".join(f"- {error}" for error in check_errors))
+
+    print(f"Catalog checks passed for {len(changed_servers)} changed server(s); auto_approve={auto_approve}")
     return 0
 
 

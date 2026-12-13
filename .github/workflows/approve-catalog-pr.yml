@@ -17,6 +17,7 @@ jobs:
       pull-requests: read
     outputs:
       catalog_only: ${{ steps.check.outputs.catalog_only }}
+      auto_approve: ${{ steps.check.outputs.auto_approve }}
     steps:
       # 只运行目标分支中的校验脚本；PR 内容仅作为 JSON 数据读取。
       - uses: actions/checkout@v6
@@ -39,7 +40,7 @@ jobs:
   approve:
     name: approve
     needs: validate
-    if: needs.validate.result == 'success' && needs.validate.outputs.catalog_only == 'true' && github.event.pull_request.draft == false
+    if: needs.validate.result == 'success' && needs.validate.outputs.catalog_only == 'true' && needs.validate.outputs.auto_approve == 'true' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     permissions:
       contents: read

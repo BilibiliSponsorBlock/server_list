@@ -18,4 +18,6 @@ jobs:
           python-version: "3.12"
       - name: 校验数据源
         run: python scripts/catalog.py
+      - name: 运行单元测试
+        run: python -m unittest discover -s tests -v
 
