@@ -164,9 +164,9 @@
       "url": "https://bsb.0doo.dev/",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
-      "region": "Cloudflare",
+      "region": "HK",
       "mode": "upstream-first",
-      "ipStack": "All",
+      "ipStack": "IPv4",
       "provider": {
         "name": "ekishion",
         "url": "https://eki.ink"
