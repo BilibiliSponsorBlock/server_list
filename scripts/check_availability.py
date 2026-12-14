@@ -17,17 +17,31 @@ from catalog import SOURCE, read_catalog, validate
 from consistency import DEFAULT_REFERENCE_UPSTREAMS, DEFAULT_SAMPLE_COUNT, fetch_reference_samples, probe_server_consistency
 
 
+def _normalize_url(url: str) -> str:
+    return url.strip().rstrip("/")
+
+
 def _check_single_server(
     server: dict,
     ref_upstream: str | None,
     ref_buckets: dict[str, dict[str, dict]] | None,
     reference_capabilities: dict | None,
     allow_ipv6_skip: bool,
+    skip_urls: set[str] | None = None,
 ) -> dict[str, str]:
     url = server["url"]
     role = server.get("role", "mirror")
     owner = server.get("owner", "")
     ip_stack = server.get("ipStack", "") if isinstance(server.get("ipStack"), str) else ""
+
+    if skip_urls and _normalize_url(url) in skip_urls:
+        return {
+            "url": url,
+            "status": "SKIP",
+            "ready": "skipped (--skip-url)",
+            "capabilities": "skipped (--skip-url)",
+            "consistency": "skipped (--skip-url)",
+        }
 
     ready_ok, ready_msg = probe_ready(url, ip_stack)
     if not ready_ok:
@@ -111,7 +125,7 @@ def _write_summary(
     lines = [
         "### 服务器目录巡检报告",
         "",
-        f"- 总计：`{len(results)}` 台 | 通过：`{passed}` | 跳过（无 IPv6 路由）：`{skipped}` | 失败：`{failed}`",
+        f"- 总计：`{len(results)}` 台 | 通过：`{passed}` | 跳过：`{skipped}` | 失败：`{failed}`",
     ]
     if ref_upstream and ref_buckets:
         lines.append(f"- 基准上游：`{ref_upstream}` | 随机抽样桶：`{', '.join(sorted(ref_buckets))}`")
@@ -138,8 +152,10 @@ def main() -> int:
     parser.add_argument("--samples", type=int, default=DEFAULT_SAMPLE_COUNT)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--allow-ipv6-skip", action="store_true")
+    parser.add_argument("--skip-url", action="append", default=[])
     parser.add_argument("--summary-file", type=Path, default=None)
     args = parser.parse_args()
+    skip_urls = {_normalize_url(u) for u in args.skip_url if u.strip()}
 
     try:
         catalog = read_catalog(args.input)
@@ -178,6 +194,7 @@ def main() -> int:
                     ref_buckets,
                     reference_capabilities,
                     args.allow_ipv6_skip,
+                    skip_urls,
                 ),
                 servers,
             )

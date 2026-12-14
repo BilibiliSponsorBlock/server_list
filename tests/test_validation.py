@@ -14,6 +14,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from availability import evaluate_capabilities
 from catalog import read_catalog, validate
+from check_availability import _check_single_server, _normalize_url
 from consistency import SYNC_GRACE_MS, compare_candidate_with_reference
 from validate_pr import auto_merge_blockers
 
@@ -313,6 +314,26 @@ class AutoMergeGatingTest(unittest.TestCase):
         blockers = auto_merge_blockers(self.base_catalog, self.base_catalog, changed)
         self.assertEqual(len(blockers), 1)
         self.assertIn("not a known server", blockers[0])
+
+
+class PatrolSkipUrlTest(unittest.TestCase):
+    def test_skip_url_normalizes_trailing_slash_and_skips_probe(self) -> None:
+        from unittest.mock import patch
+
+        skip_urls = {_normalize_url("https://bsb.konfan.cn")}
+        with patch("check_availability.probe_ready") as mock_ready:
+            for candidate_url in ("https://bsb.konfan.cn", "https://bsb.konfan.cn/"):
+                res = _check_single_server(
+                    {"url": candidate_url, "role": "mirror", "owner": "Summer-Tail"},
+                    ref_upstream=None,
+                    ref_buckets=None,
+                    reference_capabilities=None,
+                    allow_ipv6_skip=True,
+                    skip_urls=skip_urls,
+                )
+                self.assertEqual(res["status"], "SKIP")
+                self.assertEqual(res["ready"], "skipped (--skip-url)")
+            mock_ready.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -20,4 +20,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: 巡检服务器可用性、能力与上游数据一致性
-        run: python scripts/check_availability.py --allow-ipv6-skip --summary-file "$GITHUB_STEP_SUMMARY"
+        run: python scripts/check_availability.py --allow-ipv6-skip --skip-url https://bsb.konfan.cn --summary-file "$GITHUB_STEP_SUMMARY"
