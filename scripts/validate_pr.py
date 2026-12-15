@@ -16,7 +16,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from availability import fetch_capabilities_json, probe_capabilities, probe_ready
-from catalog import validate
+from catalog import canonical_url, validate
 from consistency import fetch_reference_samples, probe_server_consistency
 from ownership import ownership_errors
 
@@ -77,9 +77,15 @@ def auto_merge_blockers(
     changed_servers: list[dict],
 ) -> list[str]:
     """Return reasons why changed catalog entries cannot be auto-approved/auto-merged."""
-    del proposed_catalog
-    known_urls = {item["url"].rstrip("/") for item in base_catalog.get("servers", [])}
+    base_list = base_catalog.get("servers", [])
+    proposed_list = proposed_catalog.get("servers", [])
+    base_order = [canonical_url(item["url"]) for item in base_list]
+    proposed_order = [canonical_url(item["url"]) for item in proposed_list]
+    base_by_url = {canonical_url(item["url"]): item for item in base_list}
+    proposed_by_url = {canonical_url(item["url"]): item for item in proposed_list}
+    known_urls = set(base_by_url)
     blockers: list[str] = []
+
     for server in changed_servers:
         url = server.get("url", "<unknown>")
         if server.get("role") != "mirror":
@@ -87,12 +93,29 @@ def auto_merge_blockers(
                 f"{url}: only role='mirror' entries can be auto-merged; role={server.get('role')!r} requires maintainer review"
             )
         upstream = (server.get("upstreamUrl") or "").strip()
+        canonical_upstream = canonical_url(upstream)
         if not upstream:
             blockers.append(f"{url}: upstreamUrl is empty; maintainer review required")
-        elif upstream.rstrip("/") not in known_urls:
+        elif canonical_upstream not in known_urls:
             blockers.append(
                 f"{url}: upstreamUrl {upstream!r} is not a known server in the catalog; maintainer review required"
             )
+        elif canonical_url(url) == canonical_upstream:
+            blockers.append(f"{url}: upstreamUrl must not point to the server's own url")
+
+    kept_base = [u for u in base_order if u in proposed_by_url]
+    kept_proposed = [u for u in proposed_order if u in base_by_url]
+    if kept_proposed != kept_base:
+        blockers.append("existing server order changed; maintainer review required")
+
+    last_existing_idx = max((i for i, u in enumerate(proposed_order) if u in base_by_url), default=-1)
+    if last_existing_idx >= 0 and any(u not in base_by_url for u in proposed_order[:last_existing_idx]):
+        blockers.append("new servers must be appended to the end of servers; maintainer review required")
+
+    for url, item in base_by_url.items():
+        if url not in proposed_by_url and item.get("role") == "primary":
+            blockers.append(f"{item.get('url', url)}: removing a primary server requires maintainer review")
+
     return blockers
 
 
@@ -124,8 +147,8 @@ def main() -> int:
 
     author = pr["user"]["login"]
     organization_owner = REPOSITORY.split("/", 1)[0]
-    base_servers = {item["url"]: item for item in base_catalog.get("servers", [])}
-    proposed_servers = {item["url"]: item for item in proposed_catalog.get("servers", [])}
+    base_servers = {canonical_url(item["url"]): item for item in base_catalog.get("servers", [])}
+    proposed_servers = {canonical_url(item["url"]): item for item in proposed_catalog.get("servers", [])}
     errors = ownership_errors(base_catalog, proposed_catalog, author, False, organization_owner)
     if errors:
         raise ValueError("Catalog ownership check failed:\n" + "\n".join(f"- {error}" for error in errors))

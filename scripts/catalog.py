@@ -14,12 +14,33 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "servers.json"
 SCHEMA_URL = "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json"
+ORGANIZATION_OWNER = "BilibiliSponsorBlock"
 OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,37}$")
 SERVER_KEYS = {"owner", "url", "upstreamUrl", "role", "region", "mode", "provider"}
 OPTIONAL_SERVER_KEYS = {"ipStack"}
 SERVER_ROLES = {"primary", "mirror"}
 SERVER_MODES = {"", "read-write", "upstream-first", "read-only"}
 SERVER_IP_STACKS = {"", "IPv4", "IPv6", "All"}
+
+
+def canonical_url(value: str) -> str:
+    raw = value.strip() if isinstance(value, str) else ""
+    if not raw:
+        return ""
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError:
+        return raw.rstrip("/")
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    if not scheme or not host:
+        return raw.rstrip("/")
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    default_port = (scheme == "https" and port == 443) or (scheme == "http" and port == 80)
+    netloc = host if port is None or default_port else f"{host}:{port}"
+    return f"{scheme}://{netloc}{parsed.path.rstrip('/')}"
 
 
 def validate_url(value: object, field: str, allow_empty: bool = False) -> list[str]:
@@ -41,8 +62,8 @@ def validate_url(value: object, field: str, allow_empty: bool = False) -> list[s
         errors.append(f"{field}: credentials must not be embedded in URLs")
     if parsed.query or parsed.fragment:
         errors.append(f"{field}: query strings and fragments are not allowed")
-    if parsed.path not in ("", "/"):
-        errors.append(f"{field}: use the server origin without an API path")
+    if parsed.path != "":
+        errors.append(f"{field}: use the server origin without trailing slash or API path")
     return errors
 
 
@@ -103,13 +124,26 @@ def validate(catalog: object) -> list[str]:
         url = server.get("url")
         errors.extend(f"{label}.{message}" for message in validate_url(url, "url"))
         if isinstance(url, str):
-            if url in seen_urls:
+            canonical = canonical_url(url)
+            if canonical and canonical in seen_urls:
                 errors.append(f"{label}.url duplicates {url!r}")
-            seen_urls.add(url)
-        errors.extend(f"{label}.{message}" for message in validate_url(server.get("upstreamUrl"), "upstreamUrl", allow_empty=True))
+            if canonical:
+                seen_urls.add(canonical)
+        upstream = server.get("upstreamUrl")
+        errors.extend(f"{label}.{message}" for message in validate_url(upstream, "upstreamUrl", allow_empty=True))
         role = server.get("role")
         if not isinstance(role, str) or role not in SERVER_ROLES:
             errors.append(f"{label}.role must be one of: {', '.join(sorted(SERVER_ROLES))}")
+        if role == "primary" and isinstance(owner, str) and owner.casefold() != ORGANIZATION_OWNER.casefold():
+            errors.append(f"{label}.role='primary' is restricted to {ORGANIZATION_OWNER}")
+        if (
+            role == "mirror"
+            and isinstance(url, str)
+            and isinstance(upstream, str)
+            and upstream
+            and canonical_url(url) == canonical_url(upstream)
+        ):
+            errors.append(f"{label}.upstreamUrl must not point to the server's own url")
         region = server.get("region")
         if not isinstance(region, str) or len(region) > 32:
             errors.append(f"{label}.region must be a string of at most 32 characters")

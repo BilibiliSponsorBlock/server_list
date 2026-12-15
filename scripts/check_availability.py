@@ -13,12 +13,12 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from availability import fetch_capabilities_json, is_ipv6_unreachable_error, probe_capabilities, probe_ready
-from catalog import SOURCE, read_catalog, validate
+from catalog import SOURCE, canonical_url, read_catalog, validate
 from consistency import DEFAULT_REFERENCE_UPSTREAMS, DEFAULT_SAMPLE_COUNT, fetch_reference_samples, probe_server_consistency
 
 
 def _normalize_url(url: str) -> str:
-    return url.strip().rstrip("/")
+    return canonical_url(url)
 
 
 def _check_single_server(
