@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json",
   "schemaVersion": 4,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "servers": [
     {
       "owner": "BilibiliSponsorBlock",
@@ -209,6 +209,19 @@
       "provider": {
         "name": "wufeng5702",
         "url": ""
+      }
+    },
+    {
+      "owner": "magicdan3688",
+      "url": "https://bsb.cerha.cc.cd",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "Cloudflare",
+      "mode": "upstream-first",
+      "ipStack": "All",
+      "provider": {
+        "name": "magicdan3688",
+        "url": "https://github.com/magicdan3688"
       }
     }
   ]
