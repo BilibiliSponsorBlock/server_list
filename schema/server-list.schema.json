@@ -27,7 +27,7 @@
           "type": "string",
           "enum": ["primary", "mirror"],
           "default": "mirror",
-          "description": "服务器节点类型。默认使用 mirror；只有确认该节点承担主服务器角色时才使用 primary。"
+          "description": "服务器节点类型。社区节点固定使用 mirror；primary 仅限官方主站 BilibiliSponsorBlock。"
         },
         "region": {
           "type": "string",

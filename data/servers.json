@@ -43,19 +43,6 @@
       }
     },
     {
-      "owner": "HSSkyBoy",
-      "url": "https://bsb.nkbe.top",
-      "upstreamUrl": "https://bsb.prts.cc",
-      "role": "mirror",
-      "region": "TW",
-      "mode": "upstream-first",
-      "ipStack": "IPv6",
-      "provider": {
-        "name": "NkBe",
-        "url": "https://www.nkbe.top"
-      }
-    },
-    {
       "owner": "nord-mirror-node",
       "url": "https://bsb.958008.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
@@ -74,19 +61,6 @@
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
       "region": "HK",
-      "mode": "read-write",
-      "ipStack": "IPv4",
-      "provider": {
-        "name": "Nekoha149",
-        "url": ""
-      }
-    },
-    {
-      "owner": "Nekoha149",
-      "url": "https://bsbvc.nekoha149.dpdns.org",
-      "upstreamUrl": "https://bsb.prts.cc",
-      "role": "mirror",
-      "region": "Vercel",
       "mode": "read-write",
       "ipStack": "IPv4",
       "provider": {
@@ -134,6 +108,19 @@
       }
     },
     {
+      "owner": "HSSkyBoy",
+      "url": "https://bsb.nkbe.top",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "TW",
+      "mode": "upstream-first",
+      "ipStack": "IPv6",
+      "provider": {
+        "name": "NkBe",
+        "url": "https://www.nkbe.top"
+      }
+    },
+    {
       "owner": "JCdomt",
       "url": "https://bili.vps-hz2-ali.wzjer.com",
       "upstreamUrl": "https://bsb.prts.cc",
@@ -148,7 +135,7 @@
     },
     {
       "owner": "ekishion",
-      "url": "https://bsb.0doo.dev/",
+      "url": "https://bsb.0doo.dev",
       "upstreamUrl": "https://bsb.prts.cc",
       "role": "mirror",
       "region": "HK",
@@ -157,6 +144,19 @@
       "provider": {
         "name": "ekishion",
         "url": "https://eki.ink"
+      }
+    },
+    {
+      "owner": "Nekoha149",
+      "url": "https://bsbvc.nekoha149.dpdns.org",
+      "upstreamUrl": "https://bsb.prts.cc",
+      "role": "mirror",
+      "region": "Vercel",
+      "mode": "read-write",
+      "ipStack": "IPv4",
+      "provider": {
+        "name": "Nekoha149",
+        "url": ""
       }
     },
     {

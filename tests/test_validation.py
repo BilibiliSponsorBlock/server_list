@@ -16,6 +16,7 @@ from availability import evaluate_capabilities
 from catalog import read_catalog, validate
 from check_availability import _check_single_server, _normalize_url
 from consistency import SYNC_GRACE_MS, compare_candidate_with_reference
+from ownership import ownership_errors
 from validate_pr import auto_merge_blockers
 
 
@@ -297,6 +298,11 @@ class AutoMergeGatingTest(unittest.TestCase):
         changed = [{"url": "https://mirror.example", "role": "mirror", "upstreamUrl": "https://bsb.prts.cc/"}]
         self.assertEqual(auto_merge_blockers(self.base_catalog, self.base_catalog, changed), [])
 
+    def test_appending_mirror_at_end_allowed(self) -> None:
+        new_mirror = {"url": "https://mirror.example", "role": "mirror", "upstreamUrl": "https://bsb.prts.cc"}
+        proposed = {"servers": [*self.base_catalog["servers"], new_mirror]}
+        self.assertEqual(auto_merge_blockers(self.base_catalog, proposed, [new_mirror]), [])
+
     def test_primary_role_blocked(self) -> None:
         changed = [{"url": "https://alt.example", "role": "primary", "upstreamUrl": "https://bsb.prts.cc"}]
         blockers = auto_merge_blockers(self.base_catalog, self.base_catalog, changed)
@@ -314,6 +320,101 @@ class AutoMergeGatingTest(unittest.TestCase):
         blockers = auto_merge_blockers(self.base_catalog, self.base_catalog, changed)
         self.assertEqual(len(blockers), 1)
         self.assertIn("not a known server", blockers[0])
+
+    def test_self_referential_upstream_blocked(self) -> None:
+        changed = [{"url": "https://bsb.0doo.dev", "role": "mirror", "upstreamUrl": "https://BSB.0DOO.DEV:443"}]
+        proposed = {"servers": [self.base_catalog["servers"][0], changed[0]]}
+        blockers = auto_merge_blockers(self.base_catalog, proposed, changed)
+        self.assertTrue(any("own url" in b for b in blockers))
+
+    def test_insert_before_primary_or_mirror_blocked(self) -> None:
+        new_mirror = {"url": "https://mirror.example", "role": "mirror", "upstreamUrl": "https://bsb.prts.cc"}
+        for proposed_servers in (
+            [new_mirror, *self.base_catalog["servers"]],
+            [self.base_catalog["servers"][0], new_mirror, self.base_catalog["servers"][1]],
+        ):
+            blockers = auto_merge_blockers(self.base_catalog, {"servers": proposed_servers}, [new_mirror])
+            self.assertTrue(any("appended to the end" in b for b in blockers))
+
+    def test_reordering_blocked_even_without_changed_servers(self) -> None:
+        proposed = {"servers": [self.base_catalog["servers"][1], self.base_catalog["servers"][0]]}
+        blockers = auto_merge_blockers(self.base_catalog, proposed, [])
+        self.assertTrue(any("order changed" in b for b in blockers))
+
+    def test_removing_primary_blocked_but_removing_mirror_allowed(self) -> None:
+        without_primary = {"servers": [self.base_catalog["servers"][1]]}
+        blockers = auto_merge_blockers(self.base_catalog, without_primary, [])
+        self.assertTrue(any("removing a primary" in b for b in blockers))
+
+        without_mirror = {"servers": [self.base_catalog["servers"][0]]}
+        self.assertEqual(auto_merge_blockers(self.base_catalog, without_mirror, []), [])
+
+
+class CatalogValidationRulesTest(unittest.TestCase):
+    def _catalog(self, servers: list[dict]) -> dict:
+        return {
+            "$schema": "https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/schema/server-list.schema.json",
+            "schemaVersion": 4,
+            "updatedAt": "2026-12-15",
+            "servers": servers,
+        }
+
+    def _entry(self, url: str, owner: str = "alice", role: str = "mirror", upstream: str = "https://bsb.prts.cc") -> dict:
+        return {
+            "owner": owner,
+            "url": url,
+            "upstreamUrl": upstream,
+            "role": role,
+            "region": "",
+            "mode": "",
+            "provider": {"name": "", "url": ""},
+        }
+
+    def test_rejects_trailing_slash_in_url_and_upstream(self) -> None:
+        errors = validate(self._catalog([self._entry("https://mirror.example/", upstream="https://bsb.prts.cc/")]))
+        self.assertTrue(any("servers[0].url:" in e and "trailing slash" in e for e in errors))
+        self.assertTrue(any("servers[0].upstreamUrl:" in e and "trailing slash" in e for e in errors))
+
+    def test_rejects_canonical_duplicates(self) -> None:
+        base = self._entry("https://bsb.prts.cc", owner="BilibiliSponsorBlock", role="primary", upstream="")
+        for dup_url in ("https://BSB.PRTS.CC", "https://bsb.prts.cc:443", "https://bsb.prts.cc/"):
+            errors = validate(self._catalog([base, self._entry(dup_url)]))
+            self.assertTrue(any("duplicates" in e for e in errors), dup_url)
+
+    def test_rejects_non_org_primary_and_self_referential_mirror(self) -> None:
+        errors = validate(
+            self._catalog([
+                self._entry("https://alt.example", owner="alice", role="primary", upstream=""),
+                self._entry("https://m.example", owner="alice", role="mirror", upstream="https://M.EXAMPLE:443"),
+            ])
+        )
+        self.assertTrue(any("restricted to BilibiliSponsorBlock" in e for e in errors))
+        self.assertTrue(any("own url" in e for e in errors))
+
+
+class OwnershipTest(unittest.TestCase):
+    def _entry(self, url: str, owner: str, role: str = "mirror") -> dict:
+        return {"owner": owner, "url": url, "upstreamUrl": "", "role": role, "region": "", "mode": "", "provider": {"name": "", "url": ""}}
+
+    def test_rejects_variant_hijack_and_allows_owner_trailing_slash_cleanup(self) -> None:
+        base = {
+            "servers": [
+                self._entry("https://bsb.prts.cc", "BilibiliSponsorBlock", "primary"),
+                self._entry("https://bsb.0doo.dev/", "ekishion"),
+            ]
+        }
+        for variant in ("https://bsb.prts.cc/", "https://BSB.PRTS.CC"):
+            proposed = {"servers": [*base["servers"], self._entry(variant, "attacker")]}
+            errors = ownership_errors(base, proposed, "attacker", False, "BilibiliSponsorBlock")
+            self.assertTrue(errors, variant)
+
+        cleaned = {
+            "servers": [
+                base["servers"][0],
+                self._entry("https://bsb.0doo.dev", "ekishion"),
+            ]
+        }
+        self.assertEqual(ownership_errors(base, cleaned, "ekishion", False, "BilibiliSponsorBlock"), [])
 
 
 class PatrolSkipUrlTest(unittest.TestCase):
