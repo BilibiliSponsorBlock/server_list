@@ -51,7 +51,7 @@ class CatalogTest(unittest.TestCase):
         nkbe = by_url["https://bsb.nkbe.top"]
         self.assertEqual(nkbe["region"], "TW")
         self.assertEqual(nkbe["ipStack"], "IPv6")
-        self.assertEqual(nkbe["provider"]["url"], "https://www.nkbe.top")
+        self.assertEqual(nkbe["provider"]["url"], "https://nkbe.top")
 
 
 class CapabilitiesTest(unittest.TestCase):
