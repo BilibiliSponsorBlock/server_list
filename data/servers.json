@@ -69,19 +69,6 @@
       }
     },
     {
-      "owner": "Pzufhegfe",
-      "url": "https://bsb.yqu.moe",
-      "upstreamUrl": "https://bsb.prts.cc",
-      "role": "mirror",
-      "region": "TW",
-      "mode": "read-write",
-      "ipStack": "IPv4",
-      "provider": {
-        "name": "Pzufhegfe",
-        "url": ""
-      }
-    },
-    {
       "owner": "lanyi233",
       "url": "https://bsb.9612306.xyz",
       "upstreamUrl": "https://bsb.prts.cc",
